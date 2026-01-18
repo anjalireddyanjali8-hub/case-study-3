@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HealthCare Clinic</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Segoe UI,Arial;
+  background:#eef2f3;
+}
+header{
+  background:#023047;
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+header a{
+  color:white;
+  text-decoration:none;
+  margin:0 10px;
+  font-weight:600;
+}
+header a:hover{color:#ffb703}
+section{padding:20px}
+.hidden{display:none}
+
+input,select,textarea,button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+}
+button{
+  background:#219ebc;
+  color:white;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+button:hover{background:#126782}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:6px;
+  margin:10px 0;
+  box-shadow:0 2px 6px rgba(0,0,0,0.15);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+
+footer{
+  background:#023047;
+  color:white;
+  text-align:center;
+  padding:12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <h2>🏥 HealthCare Clinic</h2>
+  <nav>
+    <a href="#" onclick="openPage('home')">Home</a>
+    <a href="#" onclick="openPage('doctors')">Doctors</a>
+    <a href="#" onclick="openPage('appointments')">Appointments</a>
+    <a href="#" onclick="openPage('about')">About</a>
+    <a href="#" onclick="openPage('contact')">Contact</a>
+    <a href="#" id="loginBtn" onclick="openPage('login')">Login</a>
+    <a href="#" id="signupBtn" onclick="openPage('signup')">Signup</a>
+    <a href="#" id="logoutBtn" class="hidden" onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<!-- HOME -->
+<section id="home">
+  <h2>Welcome to HealthCare Clinic</h2>
+  <p>Quality healthcare with trusted doctors.</p>
+  <div class="card">✔ Experienced Doctors ✔ Easy Appointments ✔ Patient Friendly</div>
+</section>
+
+<!-- SIGNUP -->
+<section id="signup" class="hidden">
+  <h2>Patient Registration</h2>
+  <input id="rname" placeholder="Full Name">
+  <input id="remail" placeholder="Email">
+  <input id="rpass" type="password" placeholder="Password">
+  <input id="rcpass" type="password" placeholder="Confirm Password">
+  <input id="rphone" placeholder="Contact Number">
+  <button onclick="register()">Register</button>
+  <p id="rmsg"></p>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="hidden">
+  <h2>Login</h2>
+  <input id="lemail" placeholder="Email">
+  <input id="lpass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="lmsg"></p>
+</section>
+
+<!-- DOCTORS -->
+<section id="doctors" class="hidden">
+  <h2>Our Doctors</h2>
+  <input placeholder="Search doctor" onkeyup="filterDoctors(this.value)">
+  <div id="doctorBox"></div>
+</section>
+
+<!-- APPOINTMENTS -->
+<section id="appointments" class="hidden">
+  <h2>Book Appointment</h2>
+  <input id="pname" placeholder="Patient Name">
+  <select id="doctorSelect"></select>
+  <input type="datetime-local" id="apptDate">
+  <textarea id="notes" placeholder="Reason"></textarea>
+  <button onclick="saveAppointment()">Book Appointment</button>
+
+  <h3>Appointments List</h3>
+  <table>
+    <tr>
+      <th>Doctor</th><th>Date</th><th>Reason</th><th>Action</th>
+    </tr>
+    <tbody id="apptList"></tbody>
+  </table>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="hidden">
+  <h2>About Clinic</h2>
+  <p>Serving patients since 2012 with dedication and care.</p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="hidden">
+  <h2>Contact Us</h2>
+  <input id="cname" placeholder="Name">
+  <input id="cemail" placeholder="Email">
+  <textarea id="cmsg" placeholder="Message"></textarea>
+  <button onclick="sendMessage()">Send</button>
+  <p id="cinfo"></p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>📍 Hyderabad | ⏰ Mon–Sat 9AM–7PM</p>
+  <p>📞 8688363353 | ✉ anjalireddyanjali8@gmail.com</p>
+  <p>© 2026 HealthCare Clinic</p>
+</footer>
+
+<script>
+let doctors=[
+ {name:"Dr. Arjun", dept:"Cardiology"},
+ {name:"Dr. Meena", dept:"Gynecology"},
+ {name:"Dr. Kiran", dept:"Orthopedics"},
+ {name:"Dr. Suma", dept:"Pediatrics"}
+];
+
+function openPage(id){
+ document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+
+function register(){
+ if(!rname.value||!remail.value||rpass.value!==rcpass.value){
+   rmsg.innerText="Invalid details";
+   return;
+ }
+ localStorage.setItem("user",
+ JSON.stringify({name:rname.value,email:remail.value,pass:rpass.value}));
+ rmsg.innerText="Registration successful";
+}
+
+function login(){
+ let u=JSON.parse(localStorage.getItem("user"));
+ if(u && lemail.value===u.email && lpass.value===u.pass){
+   localStorage.setItem("login","yes");
+   pname.value=u.name;
+   authUI();
+   openPage("home");
+ } else lmsg.innerText="Invalid Email or Password";
+}
+
+function logout(){
+ localStorage.removeItem("login");
+ authUI();
+ openPage("home");
+}
+
+function authUI(){
+ let logged=localStorage.getItem("login");
+ loginBtn.style.display=signupBtn.style.display=logged?"none":"inline";
+ logoutBtn.classList.toggle("hidden",!logged);
+}
+
+function loadDoctors(){
+ doctorBox.innerHTML="";
+ doctorSelect.innerHTML="";
+ doctors.forEach(d=>{
+   doctorBox.innerHTML+=`<div class="card">${d.name} - ${d.dept}</div>`;
+   doctorSelect.innerHTML+=`<option>${d.name}</option>`;
+ });
+}
+
+function filterDoctors(val){
+ loadDoctors();
+ doctorBox.innerHTML=[...doctorBox.children]
+ .filter(c=>c.innerText.toLowerCase().includes(val.toLowerCase()))
+ .map(c=>c.outerHTML).join("");
+}
+
+function saveAppointment(){
+ let data=JSON.parse(localStorage.getItem("appointments")||"[]");
+ data.push({doc:doctorSelect.value,date:apptDate.value,reason:notes.value});
+ localStorage.setItem("appointments",JSON.stringify(data));
+ showAppointments();
+}
+
+function showAppointments(){
+ let data=JSON.parse(localStorage.getItem("appointments")||"[]");
+ apptList.innerHTML="";
+ data.forEach((a,i)=>{
+   apptList.innerHTML+=`<tr>
+   <td>${a.doc}</td>
+   <td>${a.date}</td>
+   <td>${a.reason}</td>
+   <td><button onclick="removeAppt(${i})">Cancel</button></td>
+   </tr>`;
+ });
+}
+
+function removeAppt(i){
+ let data=JSON.parse(localStorage.getItem("appointments"));
+ data.splice(i,1);
+ localStorage.setItem("appointments",JSON.stringify(data));
+ showAppointments();
+}
+
+function sendMessage(){
+ if(!cname.value||!cemail.value){
+   cinfo.innerText="Fill all fields";
+   return;
+ }
+ cinfo.innerText="Message sent successfully";
+}
+
+authUI();
+loadDoctors();
+showAppointments();
+</script>
+
+</body>
+</html>
